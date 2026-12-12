@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pocket">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="apple-touch-icon" href="pocket-icon.png?v=2">
+<link rel="icon" href="pocket-icon.png?v=2">
+<title>Pocket</title>
+<script>try{if(localStorage.getItem("hide"))document.documentElement.classList.add("hideamt");if(localStorage.getItem("look")==="argus")document.documentElement.classList.add("argus")}catch(e){}</script>
+<style>
+  :root { color-scheme: light dark; --bg:#F2F2F7; --card:#FFFFFF; --ink:#000; --mute:#8E8E93; --sec:#3C3C4399; --line:#C6C6C8;
+          --blue:#007AFF; --green:#34C759; --orange:#FF9500; --red:#FF3B30; --upc:#248A3D; --downc:#D70015; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1C1C1E; --ink:#fff; --mute:#8E8E93; --sec:#EBEBF599; --line:#38383A;
+          --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --red:#FF453A; --upc:#30D158; --downc:#FF453A; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font: 17px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.01em;
+         padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px); }
+  main { max-width: 560px; margin: 0 auto; }
+  .title { font-size: 34px; font-weight: 700; letter-spacing: .01em; margin: 6px 4px 2px; }
+  .updated { color: var(--mute); font-size: 15px; margin: 0 4px 18px; }
+  .hero { background: var(--card); border-radius: 12px; padding: 18px 16px 16px; }
+  .hero .lbl { font-size: 15px; color: var(--mute); }
+  .hero .big { font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size: 15px; color: var(--sec); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display:inline-block; flex: none; }
+  .VERIFIED { background: var(--green); } .UNVERIFIED, .STALE, .ESTIMATE { background: var(--orange); }
+  .MISSING, .DISCREPANCY { background: var(--red); }
+  .banner { background: var(--card); border-radius: 12px; padding: 12px 16px; margin-top: 12px; font-size: 15px;
+            display:flex; gap:10px; align-items:flex-start; }
+  .banner .dot { margin-top: 6px; background: var(--orange); }
+  h2 { font-size: 13px; font-weight: 400; text-transform: uppercase; color: var(--mute); letter-spacing: .02em;
+       margin: 26px 16px 7px; }
+  .group { background: var(--card); border-radius: 12px; overflow: hidden; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height: 48px;
+         padding: 11px 16px; position: relative; }
+  .row + .row::before { content:""; position:absolute; top:0; left:16px; right:0; height: .5px; background: var(--line); }
+  .row .l { min-width: 0; overflow-wrap: anywhere; }
+  .row .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--mute); font-size: 15px; margin-top: 2px; }
+  .r .sub { margin-top: 2px; }
+  .up { color: var(--upc); } .down { color: var(--downc); }
+  .red { color: var(--red); }
+  .count { font-weight: 600; }
+  .note { padding: 14px 16px; font-size: 17px; line-height: 1.4; }
+  .foot { color: var(--mute); font-size: 13px; margin: 8px 16px 0; }
+  footer { text-align:center; color: var(--mute); font-size: 12px; margin-top: 28px; }
+  .msg { color: var(--mute); text-align: center; margin-top: 30vh; }
+  .ask { background: var(--card); border-radius: 12px; padding: 16px; }
+  .ask p { color: var(--mute); font-size: 15px; margin: 0 0 12px; }
+  input { width:100%; font-size:17px; padding:12px; border-radius:10px; border:0; background:var(--bg); color:var(--ink); }
+  button { margin-top:12px; width:100%; font-size:17px; font-weight:600; padding:14px; border:0; border-radius:12px; background:var(--blue); color:#fff; }
+  .hidden { display:none !important; }
+  .spend { padding: 14px 16px 10px; }
+  .spend-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .spend-head b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mnav { display:flex; align-items:center; gap:4px; flex: none; }
+  .mnav span { min-width: 84px; text-align:center; font-size: 15px; font-weight: 600; }
+  .mnav button { margin:0; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1;
+                 background: var(--bg); color: var(--blue); }
+  .mnav button:disabled { opacity: .3; }
+  .stack { display:flex; gap:2px; height: 12px; border-radius: 6px; overflow:hidden; background: var(--bg); margin: 12px 0 6px; }
+  .stack i { display:block; height:100%; transition: flex-grow .7s cubic-bezier(.32,1.28,.56,1); }
+  .crow { display:grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items:center; padding: 8px 0; }
+  .crow .sw { width: 10px; height: 10px; border-radius: 3px; }
+  .crow .bar { height: 5px; border-radius: 3px; background: var(--bg); margin-top: 5px; overflow:hidden; }
+  .crow .bar i { display:block; height:100%; border-radius:3px; width:0; transition: width .8s cubic-bezier(.32,1.28,.56,1); }
+  .crow .pct { color: var(--mute); font-size: 13px; margin-left: 6px; }
+  .trend6 { display:grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items:end; height: 82px; margin: 2px 0 12px; }
+  .trend6 button { margin:0; padding:0; background:none; color: var(--mute); font-size: 12px; font-weight: 600; border-radius: 0;
+                   height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; }
+  .trend6 button i { display:block; width:100%; max-width: 30px; border-radius: 6px 6px 3px 3px; background: var(--bg); }
+  .trend6 button[aria-pressed="true"] { color: var(--ink); } .trend6 button[aria-pressed="true"] i { background: var(--blue); }
+  .flow { display:flex; flex-wrap:wrap; gap: 4px 14px; font-size: 15px; color: var(--mute); margin-top: 6px; }
+  .flow b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; } .flow b.up { color: var(--upc); } .flow b.down { color: var(--downc); }
+  .snote { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); color: var(--mute); font-size: 14px; line-height: 1.35; }
+  @media (prefers-reduced-motion: reduce) { .stack i, .crow .bar i { transition: none; } }
+
+  /* ===== iOS 27 look (same design as the ARGUS app) ===== */
+  :root { --elev:#fff; --fill:rgba(120,120,128,.12); --glass:rgba(255,255,255,.62); --gline:rgba(255,255,255,.9);
+          --gshadow:0 0 0 .5px rgba(0,0,0,.06),0 8px 32px rgba(0,0,0,.1); --cshadow:0 1px 2px rgba(0,0,0,.03),0 6px 22px rgba(0,0,0,.05);
+          --spring:cubic-bezier(.34,1.36,.5,1); --spring-soft:cubic-bezier(.32,1.18,.55,1); --ease:cubic-bezier(.2,.8,.2,1); }
+  @media (prefers-color-scheme: dark) { :root { --elev:#1C1C1E; --fill:rgba(120,120,128,.32); --glass:rgba(40,40,44,.55);
+          --gline:rgba(255,255,255,.14); --gshadow:0 0 0 .5px rgba(255,255,255,.07),0 10px 34px rgba(0,0,0,.6); --cshadow:none; } }
+  body { padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 120px); }
+  .title { font-size: 34px; line-height: 41px; letter-spacing: .012em; margin: 4px 4px 2px; }
+  .updated { font-size: 13px; margin: 0 4px 16px; }
+  .hero, .group, .banner, .ask { background: var(--elev); border-radius: 26px; box-shadow: var(--cshadow); }
+  .hero { color:#fff; padding: 20px 20px 18px; position: relative; overflow: hidden;
+          background: linear-gradient(140deg,#0a84ff 0%,#5e5ce6 55%,#bf5af2 115%); box-shadow: 0 10px 30px rgba(94,92,230,.28); }
+  .hero::after { content:""; position:absolute; inset:-40% -20% auto auto; width:260px; height:260px; border-radius:50%;
+          background: radial-gradient(circle,rgba(255,255,255,.28),transparent 65%); animation: pfloat 14s var(--ease) infinite alternate; pointer-events:none; }
+  @keyframes pfloat { to { transform: translate(-60px,40px) scale(1.15); } }
+  .hero .lbl, .hero .chip { color: rgba(255,255,255,.82); }
+  .hero .big { font-size: 40px; line-height: 46px; letter-spacing: -.01em; margin: 6px 0 6px; }
+  h2 { font-size: 22px; font-weight: 700; text-transform: none; color: var(--ink); letter-spacing: .005em; margin: 26px 4px 10px; }
+  .row { padding: 12px 16px; min-height: 52px; } .row + .row::before { left: 16px; }
+  .banner { border-radius: 22px; }
+  .foot { margin: 10px 6px 0; }
+  .spend { padding: 16px; }
+  .trend6 button i { background: var(--fill); transition: height .9s var(--spring-soft), background .3s; }
+  .stack, .crow .bar, .mnav button, .snote { background: var(--fill); }
+  input { background: var(--fill); border-radius: 12px; }
+  button { border-radius: 999px; transition: transform .45s var(--spring); } button:active { transform: scale(.95); }
+  .ask { padding: 20px; border-radius: 26px; }
+  footer { margin-top: 26px; }
+  /* pages + floating glass tab bar */
+  .pg { display:none; } .pg.on { display:block; animation: pgin .5s var(--spring-soft); }
+  @keyframes pgin { from { opacity:.6; transform: translateY(12px) scale(.99); } to { opacity:1; transform:none; } }
+  .rise { animation: prise .6s var(--spring-soft) backwards; }
+  @keyframes prise { from { opacity:.55; transform: translateY(14px) scale(.985); } }
+  .tabbar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10px); transform: translateX(-50%); z-index: 20;
+            display:flex; padding:5px; border-radius:999px; width: min(360px, calc(100% - 40px));
+            background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
+            box-shadow: var(--gshadow), inset 0 .5px 0 var(--gline); }
+  .tabbar .knob { position:absolute; top:5px; bottom:5px; left:5px; border-radius:999px; background: var(--fill);
+                  transition: transform .6s var(--spring), width .6s var(--spring); }
+  .tabbar button { position:relative; z-index:1; flex:1; margin:0; padding: 7px 0 6px; background:none; color: var(--mute); border-radius:999px;
+                   display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:600; width:auto; }
+  .tabbar button[aria-selected="true"] { color: var(--blue); }
+  .tabbar svg { width: 24px; height: 24px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+  /* tools */
+  .tcard { background: var(--elev, var(--card)); border-radius: 26px; box-shadow: var(--cshadow, none); padding: 16px; margin-top: 12px; }
+  .tcard .lbl { font-size: 15px; color: var(--mute); }
+  .tbig { font-size: 30px; font-weight: 700; letter-spacing: -.01em; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+  .safe .srow { display:flex; justify-content:space-between; align-items:flex-end; }
+  .safe .word { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--fill, rgba(120,120,128,.16)); }
+  .sbar { height: 8px; border-radius: 4px; background: var(--fill, rgba(120,120,128,.16)); overflow: hidden; margin: 10px 0 8px; }
+  .sbar i { display:block; height:100%; border-radius:4px; }
+  .ybar { height: 6px; border-radius: 3px; background: var(--blue); margin-top: 6px; opacity: .85; }
+  .fld { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; font-size:13px; color:var(--mute); }
+  .fld input, .fld select { font: inherit; font-size: 17px; color: var(--ink); background: rgba(120,120,128,.12); border:0; border-radius:12px; padding:11px 12px; width:100%; -webkit-appearance:none; appearance:none; margin:0; }
+  .switch { flex:none; width:51px; height:31px; border-radius:999px; border:0; padding:0; margin:0; background: rgba(120,120,128,.32); position:relative; cursor:pointer; transition: background .3s; }
+  .switch::after { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); transition: transform .45s cubic-bezier(.32,1.25,.5,1); }
+  .switch[aria-checked="true"] { background: var(--green); } .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .tl { display:flex; align-items:center; gap:12px; } .tico { flex:none; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:16px; }
+  .sheet { position: fixed; inset: 0; z-index: 40; background: var(--bg); display:flex; flex-direction:column; transform: translateX(100%); visibility:hidden;
+           transition: transform .55s cubic-bezier(.32,1.25,.5,1), visibility 0s .55s; }
+  .sheet.on { transform: none; visibility: visible; transition: transform .55s cubic-bezier(.32,1.25,.5,1); }
+  .sheet .shead { flex:none; display:flex; align-items:center; padding: calc(env(safe-area-inset-top) + 6px) 10px 8px; position:relative;
+                  background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-bottom: .5px solid var(--line); }
+  .sheet .shead button { background:none; color: var(--blue); font-size:17px; padding:8px 6px; margin:0; width:auto; border:0; }
+  .sheet .shead span { position:absolute; left:80px; right:80px; bottom:16px; text-align:center; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sheet .sbody { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding: 4px 16px calc(env(safe-area-inset-bottom) + 40px); }
+  body.pushed .tabbar { transform: translateX(-50%) translateY(150%); }
+  .tabbar { transition: transform .45s cubic-bezier(.32,1.25,.5,1); }
+  html.hideamt .big, html.hideamt .tbig, html.hideamt .row .r, html.hideamt .safe .sub { filter: blur(9px); }
+.rtitle{font-weight:600;font-size:17px;margin:4px 0}.rtext{white-space:pre-wrap;font-size:14px;margin:6px 0;padding:10px;border-radius:12px;background:rgba(127,127,127,.12);user-select:text;-webkit-user-select:text}
+.rbtn{display:block;text-align:center;margin-top:8px;padding:11px;border-radius:14px;background:var(--blue,#0a84ff);color:#fff;text-decoration:none;font-weight:600}
+  /* ARGUS look (Tools > Appearance): navy, graphite, silver, gold */
+  html.argus { color-scheme: dark; --bg:#0a1020; --card:#131b2c; --elev:#131b2c; --ink:#e9edf4; --mute:rgba(196,206,222,.6);
+    --sec:rgba(196,206,222,.66); --line:rgba(150,165,190,.18); --fill:rgba(150,165,190,.16); --glass:rgba(16,24,40,.74);
+    --gline:rgba(201,167,90,.16); --gshadow:0 0 0 .5px rgba(201,167,90,.14),0 10px 34px rgba(0,0,0,.6); --cshadow:0 0 0 .5px rgba(160,175,200,.1);
+    --blue:#c9a75a; --green:#4cc38a; --orange:#d8a447; --red:#e4675d; --upc:#4cc38a; --downc:#ef8077; }
+  html.argus .hero { background: linear-gradient(150deg,#1a2847 0%,#101a30 58%,#2b2412 130%) !important; color:#f2efe6;
+    box-shadow: inset 0 0 0 .5px rgba(201,167,90,.35); }
+  html.argus .tico { background:#1c2740 !important; box-shadow: inset 0 0 0 .5px rgba(201,167,90,.3); }
+</style>
+</head>
+<body>
+<main>
+  <div class="title" id="ptitle">Pocket</div>
+  <div id="updated" class="updated">&nbsp;</div>
+  <div id="msg" class="msg">Opening…</div>
+  <div id="ask" class="ask hidden">
+    <p>Open the phone link from ARGUS → Settings → Alerts &amp; cloud on this phone, or paste that link here.</p>
+    <input id="keyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Phone link">
+    <button id="keybtn" type="button">Continue</button>
+  </div>
+  <form id="setpw" class="ask hidden" autocomplete="on">
+    <p><b>Create a 4-digit PIN</b> for Pocket. You'll type it each time you open Pocket. It is never sent
+       anywhere and can't be recovered (you'd just open a new link from ARGUS).</p>
+    <input id="pw1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN">
+    <input id="pw2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Type it again" style="margin-top:10px">
+    <div id="setmsg" class="sub" style="margin-top:8px"></div>
+    <button type="submit">Save PIN</button>
+  </form>
+  <form id="unlock" class="ask hidden" autocomplete="on">
+    <p>Enter your Pocket PIN.</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <div id="unmsg" class="sub" style="margin-top:8px"></div>
+    <button type="submit">Unlock</button>
+    <button id="faceBtn" type="button" class="hidden">Unlock with Face ID</button>
+    <button id="forgot" type="button" style="background:none;color:var(--blue)">Forgot PIN? Use a new phone link</button>
+  </form>
+  <div id="addhome" class="banner hidden"><span class="dot" style="background:var(--blue)"></span>
+    <div>Done. Now tap <b>Share</b> → <b>Add to Home Screen</b>. Delete any older Pocket icon first.</div></div>
+  <div id="app" class="hidden"></div>
+  <div class="sheet" id="sheet" aria-hidden="true"><div class="shead"><button id="sheetBack" type="button">‹ Tools</button><span id="sheetTitle"></span></div><div class="sbody" id="sheetBody"></div></div>
+  <footer>Read-only copy · Local execution | No automatic financial transactions</footer>
+</main>
+<script>
+"use strict";
+const AAD = new TextEncoder().encode("jarvis-pocket-v1");
+const $ = id => document.getElementById(id);
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const WORD = {VERIFIED:"Checked", UNVERIFIED:"Not matched yet", STALE:"Old price", ESTIMATE:"At cost",
+              MISSING:"Missing", DISCREPANCY:"Doesn't match"};
+function status(code, word) {
+  const k = String(code || "").split(" ")[0], c = el("span", "chip");
+  c.append(el("span", "dot " + k), document.createTextNode(word || WORD[k] || String(code || "").toLowerCase()));
+  return c;
+}
+function row(left, right, leftSub, rightSub, rightCls) {
+  const d = el("div", "row"), a = el("div", "l"), b = el("div", "r");
+  a.append(typeof left === "string" ? el("div", null, left) : left);
+  if (leftSub) a.append(typeof leftSub === "string" ? el("div", "sub", leftSub) : leftSub);
+  if (right != null) b.append(el("div", rightCls || null, right));
+  if (rightSub) b.append(typeof rightSub === "string" ? el("div", "sub " + (rightCls || ""), rightSub) : rightSub);
+  d.append(a, b); return d;
+}
+function section(title, app) { app.append(el("h2", null, title)); const g = el("div", "group"); app.append(g); return g; }
+
+const WAAD = new TextEncoder().encode("jarvis-pocket-wrap-v2");
+const ITER = 600000;            // PBKDF2-SHA256 rounds: each PIN guess costs ~0.5 s of work
+const MAX_FAILS = 10;           // then this phone forgets everything
+let SESSION = null, hiddenAt = 0;
+const b64e = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+
+async function passKey(pass, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" }, base,
+                                 { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function wrap(k, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: WAAD },
+                                                        await passKey(pass, salt), b64u(k)));
+  return "2." + b64e(salt) + "." + b64e(iv) + "." + b64e(ct);
+}
+async function unwrap(w, pass) {
+  const [v, s, i, c] = w.split(".");
+  if (v !== "2") throw new Error("format");
+  const raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u(i), additionalData: WAAD },
+                                                         await passKey(pass, b64u(s)), b64u(c)));
+  return b64e(raw);
+}
+async function decrypt(blobText, k) {
+  const d = JSON.parse(blobText);
+  const key = await crypto.subtle.importKey("raw", b64u(k), "AES-GCM", false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u(d.iv), additionalData: AAD }, key, b64u(d.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function show(id) {
+  ["msg", "ask", "setpw", "unlock", "app"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+}
+function wipe(reason) {
+  ["k", "w", "blob", "fails", "pin", "fid", "fw"].forEach(store.del); SESSION = null;
+  try { indexedDB.deleteDatabase("pocket"); } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+  $("msg").textContent = reason; show("msg"); $("ask").classList.remove("hidden");
+}
+
+const CAT_COLOR = {Groceries:"#34C759", Dining:"#FF9500", Transport:"#5AC8FA", Fuel:"#FF3B30", Shopping:"#AF52DE",
+  Bills:"#007AFF", Subscriptions:"#FF6482", Health:"#FF2D55", Entertainment:"#5856D6", Travel:"#30B0C7",
+  Charity:"#64D2FF", Fitness:"#FF9F0A", Transfers:"#8E8E93", Other:"#A2845E"};
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function spendingSection(sp, app) {
+  const months = sp.months;
+  /* the page title already says Spending */
+  const g = el("div", "group spend"); app.append(g);
+  let i = 0;
+  const trend = el("div", "trend6");
+  const head = el("div", "spend-head"), total = el("b"), nav = el("div", "mnav");
+  const prev = el("button", null, "‹"), next = el("button", null, "›"), lbl = el("span");
+  prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
+  nav.append(prev, lbl, next); head.append(total, nav);
+  const sub = el("div", "sub"), flow = el("div", "flow"), stack = el("div", "stack"), rows = el("div"), note = el("div", "snote");
+  g.append(trend, head, sub, flow, stack, rows, note);
+  function drawTrend() {
+    trend.replaceChildren();
+    const start = Math.max(0, Math.min(i - 2, months.length - 6));
+    const win = months.slice(start, start + 6).reverse();
+    const max = Math.max(1, ...win.map(m => m.total_num));
+    win.forEach(m => {
+      const idx = months.indexOf(m), b = el("button"), bar = el("i");
+      b.type = "button"; b.setAttribute("aria-pressed", idx === i);
+      b.setAttribute("aria-label", m.label + ": " + m.total + " spent");
+      bar.style.height = Math.max(3, m.total_num / max * 56) + "px";
+      b.append(bar, document.createTextNode(MON[+m.month.slice(5, 7) - 1]));
+      b.addEventListener("click", () => { i = idx; draw(); });
+      trend.append(b);
+    });
+  }
+  function draw() {
+    const m = months[i], now = new Date();
+    const isCur = m.month === now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    lbl.textContent = MON[+m.month.slice(5, 7) - 1] + (m.month.slice(0, 4) === String(now.getFullYear()) ? "" : " " + m.month.slice(0, 4));
+    total.textContent = m.total; prev.disabled = i >= months.length - 1; next.disabled = i === 0;
+    drawTrend();
+    const p = months[i + 1];
+    if (isCur) {
+      const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      sub.textContent = "spent so far · day " + now.getDate() + " of " + dim + (p ? " · " + MON[+p.month.slice(5, 7) - 1] + " total " + p.total : "");
+    } else {
+      sub.textContent = "spent" + (p && p.total_num > 0 ? " · " + (m.total_num >= p.total_num ? "+" : "") +
+        Math.round((m.total_num - p.total_num) / p.total_num * 100) + "% vs " + MON[+p.month.slice(5, 7) - 1] : "");
+    }
+    flow.replaceChildren();
+    const a = el("span"); a.append("Received ", el("b", null, m.received));
+    const l = el("span"); l.append("Left over ", el("b", m.left_neg ? "down" : "up", m.left));
+    flow.append(a, l);
+    if (m.live) { const v = el("span"); v.append(el("b", null, String(m.live)), " purchase" + (m.live > 1 ? "s" : "") + " from live alerts"); flow.append(v); }
+    stack.replaceChildren(); rows.replaceChildren();
+    const gap = sp.note && sp.card_until && m.month >= sp.card_until.slice(0, 7);
+    const spr = (sp.spread || []).filter(x => m.month >= x.from && m.month <= x.to).map(x => x.text);
+    note.textContent = [gap ? sp.note : "", ...spr].filter(Boolean).join("\n"); note.style.whiteSpace = "pre-line";
+    note.classList.toggle("hidden", !(gap || spr.length));
+    if (!m.rows.length) { rows.append(el("div", "sub", "No spending recorded this month.")); return; }
+    const max = m.rows[0].share;
+    m.rows.forEach(r => {
+      const c = CAT_COLOR[r.name] || "#A2845E";
+      const seg = el("i"); seg.style.background = c; seg.style.flexGrow = REDUCE ? r.share : 0; stack.append(seg);
+      const row = el("div", "crow"), sw = el("div", "sw"), mid = el("div"), nm = el("div", null, r.name);
+      sw.style.background = c; nm.append(el("span", "pct", r.share > 0 && r.share < 0.01 ? "<1%" : r.pct + "%"));
+      const bar = el("div", "bar"), fill = el("i"); fill.style.background = c; bar.append(fill);
+      mid.append(nm, bar); row.append(sw, mid, el("div", "r", r.amount)); rows.append(row);
+      const w = (r.share / max * 100) + "%";
+      if (REDUCE) fill.style.width = w;
+      else requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = w; seg.style.flexGrow = r.share; }));
+    });
+  }
+  prev.addEventListener("click", () => { if (i < months.length - 1) { i++; draw(); } });
+  next.addEventListener("click", () => { if (i > 0) { i--; draw(); } });
+  draw();
+  app.append(el("div", "foot", "From your bank statements, plus live ADIB card alerts for days no statement covers yet. Transfers, card payments and investments are not counted as spending."));
+}
+
+/* ================= Tools: safe to spend, subscriptions, rewards, your year, apartment, zakat, privacy ================= */
+let S = null;
+const nf0 = new Intl.NumberFormat("en-AE", {maximumFractionDigits: 0}), nf2 = new Intl.NumberFormat("en-AE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const AED = v => (v < -0.5 ? "−" : "") + "AED " + nf0.format(Math.abs(Math.round(v))), AED2 = v => (v < 0 ? "−" : "") + "AED " + nf2.format(Math.abs(v));
+const DS = iso => { if (!iso) return ""; const d = new Date(String(iso).slice(0, 10) + "T00:00:00"); return d.getDate() + " " + MON[d.getMonth()]; };
+const EX = () => (S && S.extras) || {};
+function tcard(p, cap, big, sub, cls) { const c = el("div", "tcard"); c.append(el("div", "lbl", cap), el("div", "tbig " + (cls || ""), big)); if (sub) c.append(el("div", "sub", sub)); p.append(c); return c; }
+function foot(p, t) { if (t) p.append(el("div", "foot", t)); }
+function safeCard(p) {
+  const s = EX().safe; if (!s) return;
+  const c = el("div", "tcard safe rise"); c.style.cursor = "pointer";
+  const top = el("div", "srow"), l = el("div");
+  l.append(el("div", "lbl", "Safe to spend today"), el("div", "tbig", AED(Math.max(0, s.per_day))));
+  const w = el("span", "word", s.status === "over" ? "Over" : s.status === "tight" ? "Tight" : "On track"); top.append(l, w);
+  const bar = el("div", "sbar"), f = el("i"); const used = s.budget > 0 ? Math.min(1, Math.max(0, (s.spent + s.bills_total) / s.budget)) : 1;
+  f.style.width = (used * 100).toFixed(1) + "%"; f.style.background = s.status === "over" ? "var(--red)" : s.status === "tight" ? "var(--orange)" : "var(--green)"; bar.append(f);
+  c.append(top, bar, el("div", "sub", s.room >= 0 ? AED(s.room) + " left until payday · " + DS(s.payday) + " · " + s.days_left + " days" : AED(-s.room) + " over this pay cycle"));
+  c.addEventListener("click", () => openTool("safe")); p.append(c);
+}
+function tReport(b) {
+  const r = EX().report; if (!r) return foot(b, "Not ready yet.");
+  tcard(b, "Status report", r.good.length + " right · " + r.must.length + " to do", r.must.length ? "Most important: " + r.must[0].title : "Nothing needs you.", r.must.length ? "down" : "up");
+  const LV = {high: "important", medium: "soon", low: "when you have a minute"};
+  const part = (title, list) => { if (!list.length) return; b.append(el("h2", null, title));
+    list.forEach(i => { const c = el("div", "tcard"); c.append(el("div", "lbl", (i.area || "") + (i.level ? " · " + (LV[i.level] || i.level) : "")), el("div", "rtitle", i.title), el("div", "sub", i.why));
+      if (i.now) c.append(el("div", "sub", i.now));
+      (i.fixes || []).forEach(f => {
+        if (f.kind === "contact") { c.append(el("div", "lbl", f.label + " (ARGUS wrote it; you send it)"), el("div", "rtext", f.text));
+          if (f.email) { const a = el("a", "rbtn", "Write the email"); a.href = "mailto:" + f.email + "?subject=" + encodeURIComponent(f.subject || "") + "&body=" + encodeURIComponent(f.text || ""); c.append(a); }
+          if (f.url) { const a = el("a", "rbtn", "Open their contact form"); a.href = f.url; a.target = "_blank"; a.rel = "noopener"; c.append(a); } }
+        else if (f.kind === "you") { c.append(el("div", "lbl", f.label + " - your decision:")); (f.options || []).forEach(o => c.append(el("div", "sub", "• " + o))); }
+      });
+      b.append(c); }); };
+  part("Act on these", r.must); part("Doing right", r.good); part("Watching for you", r.watch);
+  foot(b, "Fix buttons (re-check, suggest categories) are in the ARGUS app when your PC is on. Information, not advice or a fatwa - the decisions stay yours.");
+}
+function tSafe(b) {
+  const s = EX().safe; if (!s) return foot(b, "Not ready yet.");
+  tcard(b, "You can spend about", AED(Math.max(0, s.per_day)) + " a day", s.room >= 0 ? AED(s.room) + " left until payday on " + DS(s.payday) + " (" + s.days_left + " days)" : AED(-s.room) + " over budget", s.room < 0 ? "down" : "");
+  const g = section("How it is worked out", b);
+  g.append(row("Your last salary", AED2(s.salary), s.salary_date ? "arrived " + DS(s.salary_date) : null));
+  g.append(row("Planned investing on payday", "−" + AED2(s.invest), "kept aside", null, "down"));
+  g.append(row("Spent this pay cycle", "−" + AED2(s.spent), "since " + DS(s.cycle_start), null, "down"));
+  g.append(row("Repeat bills before payday", "−" + AED2(s.bills_total), (s.bills || []).map(x => x.name + " " + DS(x.date)).join(", ") || "none found", null, "down"));
+  g.append(row("Left to spend", AED2(s.room), null, null, s.room < 0 ? "down" : "up"));
+  foot(b, s.how); foot(b, s.gap); foot(b, s.extra_note);
+}
+function tSubs(b) {
+  const subs = EX().subscriptions || [], sure = subs.filter(x => x.sure), tot = sure.reduce((a, x) => a + (x.per_year || 0), 0);
+  tcard(b, "Repeat payments", AED(tot) + " a year", sure.length + " found · about " + AED(tot / 12) + " a month");
+  if (!subs.length) return foot(b, "None found yet - ARGUS needs about two months of statements.");
+  const g = section("Every repeat payment", b);
+  subs.forEach(x => g.append(row(x.name, AED2(x.amount), [x.every === "month" ? "Every month" : x.every === "month?" ? "Maybe monthly (seen once)" : "Every " + x.every,
+    x.next ? "next " + DS(x.next) : x.renews ? "renews " + x.renews : null, x.price_up ? "⬆ was " + AED2(x.was) : null].filter(Boolean).join(" · "), AED(x.per_year) + "/yr", x.price_up ? "down" : null)));
+  foot(b, "Cancel anything in the provider's own app - ARGUS never cancels or pays. Telegram warns you the day before a charge.");
+}
+function tRewards(b) {
+  const r = EX().rewards; if (!r) return foot(b, "Not ready yet.");
+  tcard(b, "SHARE points, last 30 days (estimate)", nf0.format(r.points) + " points", "worth about " + AED2(r.earned_aed) + " · since " + DS(r.since));
+  const g = section("Where your card was used", b);
+  [["maf", "Carrefour / VOX / MAF", "6%"], ["other", "Other shops", "2%"], ["reduced", "Fuel, other supermarkets, bills", "0.5%"]]
+    .forEach(([k, n, p]) => g.append(row(n, AED2((r.spent || {})[k] || 0), "earns " + p)));
+  const t = section("How to earn more", b); (r.tips || []).forEach(x => t.append(row(el("div", "sub", x), null)));
+  foot(b, r.gap); foot(b, r.note);
+}
+function tYear(b) {
+  const y = EX().year; if (!y) return foot(b, "Not ready yet.");
+  const h = el("div", "hero"); h.style.background = "linear-gradient(140deg,#ff375f,#bf5af2 55%,#5e5ce6)";
+  h.append(el("div", "lbl", "Your " + y.year), el("div", "big", y.saved_pct != null ? y.saved_pct + "% saved" : AED(y.spent)), el("div", "lbl", AED(y.received) + " came in · " + AED(y.spent) + " spent")); b.append(h);
+  const g = section("Highlights", b);
+  if (y.biggest) g.append(row("Biggest purchase", AED2(y.biggest.amount), y.biggest.name + " · " + DS(y.biggest.date)));
+  g.append(row("Given to charity", AED2(y.charity), null, null, "up"));
+  g.append(row("Dividends received", AED2(y.dividends), y.dividend_count + " payment" + (y.dividend_count === 1 ? "" : "s"), null, "up"));
+  const m = section("Spent each month", b), mx = Math.max(...(y.months || []).map(x => x[1]), 1);
+  (y.months || []).forEach(([k, v]) => { const l = el("div"); l.append(el("div", null, MONL[+k.slice(5) - 1])); const bar = el("div", "ybar"); bar.style.width = (v / mx * 100).toFixed(1) + "%"; l.append(bar); m.append(row(l, AED(v))); });
+  const c = section("Where it went", b); (y.categories || []).forEach(([k, v]) => c.append(row(k, AED(v))));
+  const s = section("Top shops", b); (y.shops || []).forEach(([k, v]) => s.append(row(k, AED(v))));
+  foot(b, y.note);
+}
+const APT_DEF = {Dubai: {dep: 5, agency: 5, reg: 220, util: 2155, muni: 5, regName: "Ejari"}, "Abu Dhabi": {dep: 5, agency: 5, reg: 0, util: 0, muni: 3, regName: "Tawtheeq"}};
+function tApt(b) {
+  let st = {}; try { st = JSON.parse(store.get("apt") || "{}"); } catch (e) {}
+  st = Object.assign({city: "Dubai", rent: 60000, cheques: 4, start: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), utilMonth: 600}, APT_DEF[st.city || "Dubai"], st);
+  const form = el("div", "tcard"), out = el("div");
+  const field = (label, key, type, opts) => {
+    const w = el("label", "fld"); w.append(el("span", null, label)); let i;
+    if (opts) { i = el("select"); opts.forEach(o => { const op = el("option", null, String(o)); op.value = o; i.append(op); }); }
+    else { i = el("input"); i.type = type || "number"; if (type !== "date") i.inputMode = "decimal"; }
+    i.value = st[key];
+    i.addEventListener("change", () => { st[key] = (type === "date" || key === "city") ? i.value : +i.value; if (key === "city") Object.assign(st, APT_DEF[i.value]);
+      store.set("apt", JSON.stringify(st)); b.replaceChildren(); tApt(b); });
+    w.append(i); form.append(w);
+  };
+  field("City", "city", null, ["Dubai", "Abu Dhabi"]); field("Yearly rent (AED)", "rent"); field("Cheques per year", "cheques", null, [1, 2, 3, 4, 6, 12]);
+  field("Move-in date", "start", "date"); field("Deposit (% of rent)", "dep"); field("Agency fee (% of rent, + 5% VAT)", "agency");
+  field((st.regName || "Registration") + " fee (AED)", "reg"); field("Water & power deposit + connection (AED)", "util");
+  field("Housing / municipality fee (% of rent, monthly)", "muni"); field("Bills each month: power, cooling, internet (AED)", "utilMonth");
+  b.append(form, out);
+  const rent = st.rent || 0, chq = rent / (st.cheques || 1), agency = rent * st.agency / 100 * 1.05, dep = rent * st.dep / 100;
+  const upfront = chq + dep + agency + (st.reg || 0) + (st.util || 0), monthly = rent / 12 + rent * st.muni / 100 / 12 + (st.utilMonth || 0);
+  const s = EX().safe || {}, sp = ((S.spending && S.spending.months) || []).slice(1, 7).map(m => m.total_num).filter(v => v != null).sort((a, c) => a - c);
+  const usual = sp.length ? (sp.length % 2 ? sp[(sp.length - 1) / 2] : (sp[sp.length / 2 - 1] + sp[sp.length / 2]) / 2) : 0;
+  const salary = s.salary || 0, invest = s.invest || 0, left = salary - invest - usual - monthly;
+  tcard(out, "Cash needed on move-in day", AED(upfront), "then about " + AED(monthly) + " a month all-in");
+  const g = section("Move-in day", out);
+  g.append(row("First rent cheque", AED2(chq), "1 of " + st.cheques)); g.append(row("Security deposit", AED2(dep), st.dep + "% · refundable"));
+  g.append(row("Agency fee", AED2(agency), st.agency + "% + VAT")); g.append(row(st.regName || "Registration", AED2(st.reg || 0)));
+  g.append(row("Water & power deposit", AED2(st.util || 0), "mostly refundable"));
+  const c = section("Cheque dates", out), d0 = new Date(st.start + "T00:00:00");
+  for (let i = 0; i < st.cheques; i++) { const d = new Date(d0); d.setMonth(d.getMonth() + Math.round(12 / st.cheques * i)); c.append(row("Cheque " + (i + 1), AED2(chq), null, d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear())); }
+  const f = section("Can you afford it?", out);
+  f.append(row("Rent as share of salary", salary ? Math.round(rent / 12 / salary * 100) + "%" : "–", "salary " + AED(salary), "under 30% is comfortable", salary && rent / 12 / salary > .3 ? "down" : "up"));
+  f.append(row("Each month after rent, bills, usual spending and investing", AED(left), "usual month " + AED(usual) + " (middle of your last " + sp.length + " months)", null, left < 0 ? "down" : "up"));
+  foot(out, left < 0 ? "Your salary would not cover rent, bills, usual spending AND the AED " + nf0.format(invest) + " monthly investing - something would come from savings." : "Your salary covers all of it, with " + AED(left) + " to spare.");
+  foot(out, "Typical Dubai figures (5% deposit, ~5% agency + VAT, Ejari ~AED 220, DEWA AED 2,000 + connection, 5% housing fee). Abu Dhabi fees vary - type in what the agent says. Saved on this phone only.");
+}
+function tZakat(b) {
+  const z = EX().zakat || {};
+  tcard(b, "Zakat estimate", z.amount ? AED2(z.amount) : "–", z.base ? "2.5% of " + AED(z.base) : null);
+  const g = section("Your zakat date", b);
+  g.append(row(z.date ? DS(z.date) + " " + z.date.slice(0, 4) : "Not set", z.date && z.days != null ? (z.days >= 0 ? "in " + z.days + " days" : "passed") : null));
+  foot(b, "Set or change the date in the ARGUS app (More → Zakat date). Telegram reminds you 30, 7 and 1 day before, and on the day.");
+  foot(b, z.note);
+}
+/* ---- privacy: hide amounts + Face ID unlock ---- */
+function setLook(v) { document.documentElement.classList.toggle("argus", v); store.set("look", v ? "argus" : "apple"); return true; }
+function setHide(v) { document.documentElement.classList.toggle("hideamt", v); store.set("hide", v ? "1" : ""); if (!v) store.del("hide"); return true; }
+const IDB = (mode, fn) => new Promise((res, rej) => { const o = indexedDB.open("pocket", 1); o.onupgradeneeded = () => o.result.createObjectStore("k");
+  o.onerror = () => rej(o.error); o.onsuccess = () => { const t = o.result.transaction("k", mode), r = fn(t.objectStore("k")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }; });
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+async function faceOn() {
+  if (!SESSION || !window.PublicKeyCredential) return false;
+  try {
+    const cred = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: "Pocket", id: location.hostname},
+      user: {id: rnd(16), name: "pocket-owner", displayName: "Pocket"}, pubKeyCredParams: [{type: "public-key", alg: -7}, {type: "public-key", alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred"}, timeout: 60000}});
+    // a key that never leaves this phone (can't be read out), used only to lock the data key for Face ID
+    const dk = await crypto.subtle.generateKey({name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+    const iv = rnd(12), ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv}, dk, new TextEncoder().encode(SESSION)));
+    await IDB("readwrite", s => s.put(dk, "dk"));
+    store.set("fid", b64e(new Uint8Array(cred.rawId))); store.set("fw", b64e(iv) + "." + b64e(ct));
+    return true;
+  } catch (e) { return false; }
+}
+async function faceOff() { store.del("fid"); store.del("fw"); try { await IDB("readwrite", s => s.delete("dk")); } catch (e) {} return true; }
+async function faceUnlock() {
+  const id = store.get("fid"), fw = store.get("fw"); if (!id || !fw) return false;
+  try {
+    await navigator.credentials.get({publicKey: {challenge: rnd(32), rpId: location.hostname, allowCredentials: [{type: "public-key", id: b64u(id)}], userVerification: "required", timeout: 60000}});
+    const dk = await IDB("readonly", s => s.get("dk")); const [iv, ct] = fw.split(".");
+    SESSION = new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64u(iv)}, dk, b64u(ct)));
+    store.del("fails"); load(); return true;
+  } catch (e) { $("unmsg").textContent = "Face ID didn't unlock. Use your PIN."; return false; }
+}
+function toggle(name, sub, on, change) {
+  const r = el("div", "row"), l = el("div", "l"), sw = el("button", "switch"); l.append(el("div", null, name), el("div", "sub", sub));
+  sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(!!on)); sw.setAttribute("aria-label", name);
+  sw.addEventListener("click", async () => { const want = sw.getAttribute("aria-checked") !== "true"; if (await change(want)) sw.setAttribute("aria-checked", String(want)); });
+  r.append(l, sw); return r;
+}
+/* ================= ARGUS phases 2-9 (read-only copies) ================= */
+const NN = v => (v === null || v === undefined || v === "" || v === "None") ? null : Number(v);
+const PC = v => NN(v) === null ? "-" : NN(v).toFixed(1) + "%";
+const LVC = {Critical: "var(--red)", Important: "var(--orange)", Opportunity: "var(--green)", Informational: "var(--label3, #8e8e93)"};
+function lrow(g, level, title, sub) { const t = el("div"); const d = el("span"); d.style.cssText = "display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;background:" + (LVC[level] || "#8e8e93"); t.append(d, title); g.append(row(t, level || "", sub)); }
+function tTwin(b) {
+  const t = EX().twin; if (!t) return foot(b, "Not ready yet.");
+  tcard(b, "Net worth", AED(NN(t.net_worth)), "Cash you can use " + AED(NN(t.liquid)) + " · invested " + AED(NN(t.invested)));
+  const g = section("Your financial health", b);
+  g.append(row("Emergency reserve", NN(t.reserve_months) === null ? "-" : t.reserve_months + " months", "6 months of usual spending"));
+  g.append(row("Above the reserve", NN(t.above_reserve) === null ? "-" : AED(NN(t.above_reserve))));
+  g.append(row("Monthly surplus", NN(t.monthly_surplus) === null ? "-" : AED(NN(t.monthly_surplus)), "salary − usual spending − bills due"));
+  g.append(row("Your plan fits this month", t.plan_fits === true ? "Yes" : t.plan_fits === false ? "No" : "-"));
+  g.append(row("Money lent to others", PC(t.receivables_pct))); g.append(row("Spending trend", PC(t.spending_trend_pct), "last 3 months vs the 3 before"));
+  if ((t.alerts || []).length) { const a = section("Alerts", b); t.alerts.forEach(x => lrow(a, x.level, x.title, x.why || x.detail)); }
+  (t.assumptions || []).forEach(x => foot(b, x));
+}
+function tNext(b) {
+  const r = EX().allocator; if (!r) return foot(b, "Not ready yet.");
+  tcard(b, "Where the next " + AED(NN(r.amount)) + " could go", "Suggested: " + r.suggested, r.gate || "Your cash reserve is covered.");
+  r.options.forEach(o => { const g = section(o.name, b); (o.split || []).forEach(s => g.append(row(s.ticker, AED(NN(s.aed)))));
+    [["Risk", o.risk], ["Shariah", o.shariah], ["US tax", o.us_tax], ["Concentration", o.concentration]].forEach(([k, v]) => v && g.append(row(k, "", v))); });
+  const d = section("Plan vs targets", b); (r.drift.rows || []).forEach(x => d.append(row(x.ticker, x.state, "now " + x.current_pct + "% · target " + x.target_pct + "%")));
+  foot(b, r.why);
+  const bm = EX().benchmark;
+  if (bm && (bm.rows || []).length) { const m = section("Your shares vs the UAE market", b);
+    bm.rows.forEach(x => m.append(row(x.Period, (x["Your shares %"] ?? "-") + "%", "market " + (x["UAE market %"] ?? "-") + "%")));
+    (bm.correlation || []).slice(0, 6).forEach(x => m.append(row(x.Pair, String(x.Correlation), x.Meaning)));
+    (bm.notes || []).forEach(n => foot(b, n)); }
+}
+function tWar(b) {
+  const w = EX().war_room || {}, rev = w.reviews || {}, ks = Object.keys(rev);
+  if (!ks.length) return foot(b, "The war room runs once a day on your PC.");
+  tcard(b, "Investment war room", ks.length + " companies", "Updated " + String(w.made || "").replace("T", " "));
+  ks.forEach(k => { const r = rev[k], g = section(k + " - " + r.final, b); (r.roles || []).forEach(x => g.append(row(x.role, x.stance, (x.points || []).slice(0, 2).join(" ")))); });
+  foot(b, "Research, not advice. ARGUS never buys or sells.");
+}
+function tForecast(b) {
+  const m = EX().monte_carlo; if (!m) return foot(b, "Not ready yet.");
+  const g = section("Range of outcomes for your investments", b);
+  m.rows.forEach(r => g.append(row(r.years + (r.years === 1 ? " year" : " years"), AED(NN(r.p50)), "bad " + AED(NN(r.p10)) + " · good " + AED(NN(r.p90)))));
+  foot(b, m.assumptions);
+}
+function tUsTax(b) {
+  const u = EX().us_tax; if (!u) return foot(b, "Not ready yet.");
+  const g = section("US tax flags", b); (u.flags || []).forEach(f => lrow(g, f.level, f.title, f.why));
+  const h = section("Your shares - PFIC risk", b); (u.holdings || []).forEach(x => h.append(row(x.ticker, x.risk, x.title)));
+  foot(b, u.disclaimer);
+}
+function tWatch(b) {
+  const w = EX().watchtower; if (!w) return foot(b, "Not ready yet.");
+  const g = section("Has anything changed?", b); (w.items || []).forEach(i => lrow(g, i.level, i.title, (i.what || "") + " - " + (i.meaning || "")));
+  if (!(w.items || []).length) foot(b, "Nothing changed worth your time."); foot(b, w.note);
+}
+function tBrief(b) {
+  const r = EX().briefing; if (!r) return foot(b, "Not ready yet.");
+  ["daily", "weekly", "monthly"].forEach(k => { const g = section(r[k].title, b); r[k].lines.forEach(x => g.append(row(x, ""))); });
+  const ew = EX().early_warnings || []; if (ew.length) { const g = section("Early warnings", b); ew.forEach(w => lrow(g, w.level, w.title, w.why)); }
+}
+const TOOLS = [["report", "Status report", "✅", "#ff375f", "What you do right, what to do, and why", tReport],
+  ["brief", "Briefing & early warnings", "🔔", "#ff9f0a", "Today, this week, this month", tBrief],
+  ["twin", "Wealth twin", "🫀", "#0a84ff", "Net worth, reserve, surplus, alerts", tTwin],
+  ["forecast", "Forecast", "📈", "#5e5ce6", "Bad / middle / good case, 1-30 years", tForecast],
+  ["next", "Next money", "🎯", "#30d158", "Where the next AED 10,000 could go", tNext],
+  ["watch", "Watchtower", "📡", "#ff375f", "Has anything changed for your companies?", tWatch],
+  ["war", "War room", "🛡", "#bf5af2", "Seven analysts on each company", tWar],
+  ["ustax", "US tax check", "🇺🇸", "#636366", "PFIC, FBAR, Form 8938 flags", tUsTax],
+  ["safe", "Safe to spend", "💵", "#30d158", "What you can spend each day until payday", tSafe],
+  ["subs", "Subscriptions & repeat bills", "🔁", "#ff9f0a", "Every repeat charge and its yearly cost", tSubs],
+  ["rewards", "Card rewards", "💳", "#5e5ce6", "SHARE points and how to earn more", tRewards],
+  ["year", "Your " + new Date().getFullYear(), "⭐", "#ff375f", "Your year in review", tYear],
+  ["apt", "Apartment planner", "🏠", "#0a84ff", "Move-in cash, cheque dates, can you afford it", tApt],
+  ["zakat", "Zakat", "🌙", "#34c759", "Estimate and your zakat date", tZakat]];
+function openTool(k) {
+  const t = TOOLS.find(x => x[0] === k); if (!t) return;
+  const sh = $("sheet"), body = $("sheetBody"); $("sheetTitle").textContent = t[1]; body.replaceChildren(); t[5](body);
+  sh.classList.add("on"); sh.setAttribute("aria-hidden", "false"); document.body.classList.add("pushed"); body.scrollTop = 0;
+  try { history.pushState({tool: 1}, ""); } catch (e) {}
+}
+function closeTool(fromPop) { const sh = $("sheet"); if (!sh.classList.contains("on")) return; sh.classList.remove("on"); sh.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("pushed"); if (!fromPop) { try { history.back(); } catch (e) {} } }
+$("sheetBack").addEventListener("click", () => closeTool(false));
+addEventListener("popstate", () => closeTool(true));
+function toolsPage(p) {
+  const g = section("Your money tools", p);
+  TOOLS.forEach(([k, n, ic, bg, sub]) => { const l = el("div", "tl"), i = el("span", "tico", ic); i.style.background = bg;
+    const tx = el("div"); tx.append(el("div", null, n), el("div", "sub", sub)); l.append(i, tx);
+    const r = row(l, "›"); r.style.cursor = "pointer"; r.addEventListener("click", () => openTool(k)); g.append(r); });
+  const ap = section("Appearance", p);
+  ap.append(toggle("ARGUS look", "Navy, graphite and gold. Off = the Apple light / dark look", document.documentElement.classList.contains("argus"), v => setLook(v)));
+  const pr = section("Privacy", p);
+  pr.append(toggle("Unlock with Face ID", "Instead of typing your PIN (the PIN still works)", !!store.get("fid"), v => v ? faceOn() : faceOff()));
+  pr.append(toggle("Hide amounts", "Blur every number on screen", document.documentElement.classList.contains("hideamt"), v => setHide(v)));
+  foot(p, "Telegram heads-ups and Siri answers come from the ARGUS app on your PC. Pocket keeps working when the PC is off.");
+}
+
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+let PAGE = "overview";
+function setPage(p) {
+  PAGE = p;
+  document.querySelectorAll(".pg").forEach(x => x.classList.toggle("on", x.dataset.p === p));
+  const bar = $("tabbar"); if (!bar) return;
+  bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === p));
+  const btn = bar.querySelector('button[data-p="' + p + '"]'), k = bar.querySelector(".knob");
+  if (btn && k) { k.style.width = btn.offsetWidth + "px"; k.style.transform = "translateX(" + (btn.offsetLeft - 5) + "px)"; }
+  $("ptitle").textContent = {overview: "Pocket", spending: "Spending", wealth: "Wealth", tools: "Tools"}[p];
+  window.scrollTo(0, 0);
+}
+function tabbar() {
+  if ($("tabbar")) return;
+  const ICON = {
+    overview: '<path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="currentColor"/>',
+    spending: '<path d="M11 3.05A9 9 0 1 0 20.95 13H11z" fill="currentColor"/><path d="M13 3.05V11h7.95A9 9 0 0 0 13 3.05z" fill="currentColor" opacity=".55"/>',
+    wealth: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    tools: '<rect x="4" y="4" width="7" height="7" rx="2" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="2" fill="currentColor" opacity=".55"/><rect x="4" y="13" width="7" height="7" rx="2" fill="currentColor" opacity=".55"/><rect x="13" y="13" width="7" height="7" rx="2" fill="currentColor"/>'};
+  const nav = el("nav", "tabbar"); nav.id = "tabbar"; nav.setAttribute("role", "tablist"); nav.append(el("span", "knob"));
+  [["overview", "Overview"], ["spending", "Spending"], ["wealth", "Wealth"], ["tools", "Tools"]].forEach(([p, t]) => {
+    const b = el("button"); b.type = "button"; b.dataset.p = p; b.setAttribute("role", "tab");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24");
+    const tmp = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + ICON[p] + "</svg>", "image/svg+xml");
+    [...tmp.documentElement.childNodes].forEach(n => svg.append(document.importNode(n, true)));
+    b.append(svg, document.createTextNode(t)); b.addEventListener("click", () => setPage(p)); nav.append(b);
+  });
+  document.body.append(nav);
+  addEventListener("resize", () => setPage(PAGE));
+}
+
+function render(s, offline) {
+  const app = $("app"); app.replaceChildren();
+  $("updated").textContent = "Updated " + s.updated + (offline ? " · saved copy" : "");
+  S = s;
+  const pOv = el("div", "pg"), pSp = el("div", "pg"), pWe = el("div", "pg"), pTo = el("div", "pg");
+  pOv.dataset.p = "overview"; pSp.dataset.p = "spending"; pWe.dataset.p = "wealth"; pTo.dataset.p = "tools";
+  app.append(pOv, pSp, pWe, pTo);
+
+  /* ----- Overview ----- */
+  const nw = s.net_worth || {};
+  const hero = el("div", "hero rise");
+  hero.append(el("div", "lbl", "Net worth"), el("div", "big", nw.total || "—"));
+  const st = status(nw.status, nw.word); hero.append(st);
+  if (nw.basis) st.append(document.createTextNode(" · at " + nw.basis));
+  pOv.append(hero);
+  safeCard(pOv);
+  if (s.updated_iso) {
+    const hrs = (Date.now() - Date.parse(s.updated_iso)) / 36e5;
+    if (hrs > 26) {
+      const days = Math.floor(hrs / 24), bn = el("div", "banner");
+      bn.append(el("span", "dot"), el("div", null, "Not updated for " + days + (days === 1 ? " day" : " days") +
+        ". Your PC has been off — it updates by itself when the PC is on or asleep."));
+      pOv.append(bn);
+    }
+  }
+  if (s.cards_due && s.cards_due.length) {
+    const g = section("Card payments", pOv);
+    s.cards_due.forEach(t => g.append(row(el("div", "red", t), null)));
+  }
+  const g = section("To do", pOv);
+  const n = s.todo ? s.todo.count : null;
+  g.append(row(el("div", "count", n == null ? "Could not read" : n === 0 ? "Nothing needs you" :
+    n === 1 ? "1 thing needs you" : n + " things need you"), null));
+  ((s.todo && s.todo.top) || []).forEach(x => g.append(row(x, null)));
+  if (n) pOv.append(el("div", "foot", "Answer these in ARGUS."));
+  if (s.cfo_note && s.cfo_note.one_thing) {
+    const c = section("This week", pOv);
+    c.append(el("div", "note", s.cfo_note.one_thing));
+    (s.cfo_note.changed || []).forEach(x => c.append(row(el("div", "sub", x), null)));
+  }
+  const m0 = s.spending && s.spending.months && s.spending.months[0];
+  if (m0) {
+    const c = section("This month", pOv);
+    const r = row("Spent so far", m0.total, "Received " + m0.received, el("div", "sub " + (m0.left_neg ? "down" : "up"), "Left over " + m0.left));
+    r.style.cursor = "pointer"; r.addEventListener("click", () => setPage("spending")); c.append(r);
+  }
+
+  /* ----- Spending ----- */
+  if (s.spending && s.spending.months && s.spending.months.length) spendingSection(s.spending, pSp);
+  else pSp.append(el("div", "msg", "No spending yet."));
+
+  /* ----- Wealth ----- */
+  const hero2 = el("div", "hero"); hero2.style.background = "linear-gradient(140deg,#30d158 -20%,#0a84ff 60%,#5e5ce6 120%)";
+  hero2.append(el("div", "lbl", "Net worth"), el("div", "big", nw.total || "—"));
+  const st2 = status(nw.status, nw.word); hero2.append(st2); if (nw.basis) st2.append(document.createTextNode(" · at " + nw.basis));
+  pWe.append(hero2);
+  if (nw.parts && nw.parts.length) {
+    const p = section("What makes up your net worth", pWe);
+    nw.parts.forEach(x => p.append(row(x.label, x.amount, status(x.status, x.word), null, x.neg ? "down" : null)));
+  }
+  if (s.holdings && s.holdings.length) {
+    const h = section("Shares", pWe);
+    s.holdings.forEach(x => {
+      const cls = x.up == null ? null : (x.up ? "up" : "down");
+      const sub = x.gain ? x.gain + (x.pct ? "  (" + x.pct + ")" : "") : null;
+      h.append(row(x.ticker, x.value, null, sub ? el("div", "sub " + (cls || ""), sub) : null));
+    });
+    pWe.append(el("div", "foot", "Green/red = total gain or loss so far, including dividends."));
+  }
+  if (s.payday_buys && s.payday_buys.rows && s.payday_buys.rows.length) {
+    const pb = section("Payday buys · " + s.payday_buys.payday.slice(8, 10) + " " +
+      ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+s.payday_buys.payday.slice(5, 7) - 1], pWe);
+    s.payday_buys.rows.forEach(x => {
+      const cls = ["SKIP", "NO"].includes(x.action) ? "down" : ["WAIT", "SPLIT"].includes(x.action) ? null : "up";
+      pb.append(row(x.ticker + " · " + x.shares + " shares", x.label, x.why, null, cls));
+    });
+    pWe.append(el("div", "foot", "Rules, not advice. Nothing is bought for you."));
+  }
+  toolsPage(pTo);
+  show("app");
+  tabbar();
+  requestAnimationFrame(() => setPage(PAGE));
+}
+
+async function load() {
+  let blob = null, offline = false;
+  try {
+    const r = await fetch("data.enc?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    blob = await r.text();
+    store.set("blob", blob);
+  } catch (e) { blob = store.get("blob"); offline = true; }
+  if (!blob) { $("msg").textContent = "No copy yet. Connect to the internet once."; show("msg"); return; }
+  try { render(await decrypt(blob, SESSION), offline); }
+  catch (e) { wipe("This link is out of date. Open the newest phone link from ARGUS."); }
+}
+
+async function start() {
+  const h = location.hash;
+  const plain = (h.match(/[#&]k=([A-Za-z0-9_-]{40,})/) || [])[1] || store.get("k");   // old style: key in the open
+  const wrapped = (h.match(/[#&]w=(2\.[A-Za-z0-9_.-]+)/) || [])[1] || store.get("w");
+  if (SESSION) return load();
+  if (plain) {                       // first open from a ARGUS link: protect the key with a passcode
+    store.del("k");
+    history.replaceState(null, "", location.pathname);   // the plain key leaves the address bar and history
+    start.pending = plain; $("setmsg").textContent = ""; show("setpw"); $("pw1").focus(); return;
+  }
+  if (wrapped) { store.set("w", wrapped); $("unmsg").textContent = ""; show("unlock");
+    $("faceBtn").classList.toggle("hidden", !store.get("fid")); if (!store.get("fid")) $("pw").focus(); return; }
+  $("msg").classList.add("hidden"); show("ask");
+}
+
+$("setpw").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const a = $("pw1").value, b = $("pw2").value;
+  if (!/^[0-9]{4}$/.test(a)) { $("setmsg").textContent = "Use exactly 4 numbers."; return; }
+  if (a !== b) { $("setmsg").textContent = "The two PINs are different."; return; }
+  $("setmsg").textContent = "Locking…";
+  const w = await wrap(start.pending, a);
+  SESSION = start.pending; start.pending = null; $("pw1").value = $("pw2").value = "";
+  store.set("w", w); store.set("pin", "1"); store.del("fails");
+  history.replaceState(null, "", location.pathname + "#w=" + w);   // only the LOCKED key is kept
+  if (!navigator.standalone) $("addhome").classList.remove("hidden");
+  load();
+});
+$("unlock").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const w = store.get("w"); if (!w) return start();
+  $("unmsg").textContent = "Checking…";
+  try {
+    SESSION = await unwrap(w, $("pw").value); $("pw").value = ""; store.del("fails"); load();
+  } catch (e) {
+    const n = (+store.get("fails") || 0) + 1; store.set("fails", String(n)); $("pw").value = "";
+    if (n >= MAX_FAILS) return wipe("Too many wrong PINs, so Pocket forgot this phone. Open a new phone link from ARGUS.");
+    $("unmsg").textContent = "Wrong PIN. " + (MAX_FAILS - n) + " tries left.";
+  }
+});
+$("pw").addEventListener("input", () => {        // 4-digit PIN: unlock as soon as the 4th number is typed
+  if (store.get("pin") === "1" && /^[0-9]{4}$/.test($("pw").value)) $("unlock").requestSubmit();
+});
+$("faceBtn").addEventListener("click", () => faceUnlock());
+$("forgot").addEventListener("click", () => wipe("Open the newest phone link from ARGUS (All tools → Alerts & Cloud → Pocket) to set a new PIN."));
+$("keybtn").addEventListener("click", () => {
+  const v = $("keyin").value.trim(), m = v.match(/[#&]?(k|w)=([A-Za-z0-9_.-]{40,})/);
+  if (m) location.hash = m[1] + "=" + m[2];
+});
+document.addEventListener("visibilitychange", () => {   // lock again after 2 minutes in the background
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  // A fresh page load (not the copy iOS kept in memory) so a new Pocket version is picked up too.
+  if (SESSION && Date.now() - hiddenAt > 120000) { SESSION = null; $("app").replaceChildren(); $("updated").textContent = " "; location.reload(); }
+});
+window.addEventListener("hashchange", start);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+start();
+</script>
+</body>
+</html>
